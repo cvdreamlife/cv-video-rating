@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>分級標準說明</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <style>
+    :root {
+      --bg: #FAF8F3;
+      --card: #FFFFFF;
+      --text: #2B2F33;
+      --muted: #5A6268;
+      --border: #E2E6E3;
+      --primary: #2F4858;
+      --accent: #4A6B5D;
+      --blue-bg: #E6F0F5; --blue-fg: #24556E;
+      --yellow-bg: #FBF3DC; --yellow-fg: #7A5B14;
+      --gray-bg: #EFEFEF; --gray-fg: #555555;
+      --green-bg: #E7F2EC; --green-fg: #2A5E42;
+      --orange-bg: #FBECE1; --orange-fg: #8A4519;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      position: relative;
+      min-height: 100vh;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    .top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .view-pill[hidden] { display: none; }
+    .view-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #EEF1EF;
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      color: var(--primary);
+      line-height: 1.35;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.18rem;
+      color: var(--primary);
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+    }
+
+    .badge-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #FAFBFA;
+      border: 1px solid #EEF1EF;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .p-blue { background: var(--blue-bg); color: var(--blue-fg); }
+    .p-yellow { background: var(--yellow-bg); color: var(--yellow-fg); }
+    .p-gray { background: var(--gray-bg); color: var(--gray-fg); }
+    .p-green { background: var(--green-bg); color: var(--green-fg); }
+    .p-orange { background: var(--orange-bg); color: var(--orange-fg); }
+
+    .badge-desc {
+      font-size: 0.94rem;
+      color: var(--text);
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .note-box {
+      background: #F7F5EE;
+      border-left: 4px solid var(--accent);
+      padding: 13px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin-top: 14px;
+    }
+
+    .note-box ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .note-box li {
+      margin-bottom: 4px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .copyright-strong {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="top-meta">
+        <a id="back" href="#" style="color:var(--primary);font-size:1.05rem;font-weight:700;padding:8px 0" hidden>← 回到我喜歡的影片</a>
+      </div>
+      <h1>分級標準說明</h1>
+      <p class="subtitle">不暴力 ≠ 真善美；真善美是人好好過日子的樣子。網路影片不設「免看管綠燈」，最高標示至「陪看分段」。</p>
+    </header>
+
+    <!-- 一、內容軸 -->
+    <section class="card">
+      <h2>一、內容軸（3 級標示，不設綠燈）</h2>
+      <div class="badge-grid">
+        <div class="badge-row">
+          <span class="pill p-blue">🔵 護｜陪看分段</span>
+          <span class="badge-desc">網路影片的最高等級：節奏平穩、貼近真實生活，但仍屬螢幕媒介，建議大人控時分段並在場陪伴。</span>
+        </div>
+        <div class="badge-row">
+          <span class="pill p-yellow">🟡 輔｜大人先看</span>
+          <span class="badge-desc">含較快節奏、商業推廣資訊、片長較長或需引導理解的橋段，建議大人先抽看再決定是否共看。</span>
+        </div>
+        <div class="badge-row">
+          <span class="pill p-gray">⚪ 內容｜本站無法判斷</span>
+          <span class="badge-desc">是否適合孩子觀看，本站無法判斷。清單預設不顯示，選這個分類才會看到，請大人先看過再決定。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 二、字幕軸與審閱狀態 -->
+    <section class="card">
+      <h2>二、字幕軸（4 級標示）與審閱狀態</h2>
+      <div class="badge-grid">
+        <div class="badge-row">
+          <span class="pill p-green">🟢 繁體字幕</span>
+          <span class="badge-desc">人工繁體字幕，用字與詞彙符合台灣常見書寫習慣。</span>
+        </div>
+        <div class="badge-row">
+          <span class="pill p-blue">🔵 字幕待看</span>
+          <span class="badge-desc">人工字幕，建議陪看時留意部分用詞。</span>
+        </div>
+        <div class="badge-row">
+          <span class="pill p-orange">🟠 字幕｜本站無法判斷</span>
+          <span class="badge-desc">字幕來源與用詞，本站無法判斷，陪看時請大人自行留意。</span>
+        </div>
+        <div class="badge-row">
+          <span class="pill p-gray">⚪ 自動／無字幕</span>
+          <span class="badge-desc">系統自動產生字幕，或未提供文字字幕軌。</span>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>審閱狀態與觀看提醒：</strong>
+        <ul>
+          <li><strong>審閱狀態</strong>：分為 <code>系統初篩</code>（僅檢視公開文字）、<code>真人抽看確認</code>（大人完成 1 分鐘 3 點跳看）與 <code>真人全片看過</code>（已完整看過或陪看完畢）。</li>
+          <li><strong>YouTube 字幕檔</strong>：分為創作者提供、自動、無。「創作者提供」只代表字幕由創作者上傳，不代表已逐句校對。</li>
+          <li><strong>畫面內嵌字幕</strong>：直接做在畫面裡、無法關閉的字幕，分為繁體、簡體、其他語言、無、未確認。</li>
+          <li><strong>網路影片沒有「免看管綠燈」</strong>：最高僅標示至 <code>🔵 護｜陪看分段</code>，仍建議大人控時分段陪伴。</li>
+          <li><strong>製作方式不代表真實性</strong>：不論是全真人拍攝或含 AI 輔助，都可能存有未查證訊息，仍以多方與真人查證後的論述為準。</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <div class="copyright-strong">家人專用，請不要轉傳這個網址。</div>
+    </footer>
+  </div>
+
+  <script>
+    // 1. 回到剛才的家人頁；只接受這四頁
+    const from = new URLSearchParams(location.search).get("from");
+    if (["38", "55", "78", "80"].includes(from)) {
+      const back = document.getElementById("back");
+      back.href = from + ".html";
+      back.hidden = false;
+    }
+
+    // 2. 停用複製、剪下、右鍵選單、選取與常見快捷鍵
+    ["copy", "cut", "contextmenu", "dragstart", "selectstart"].forEach((evt) => {
+      document.addEventListener(evt, (e) => e.preventDefault());
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const key = (e.key || "").toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "u", "s", "p"].includes(key)) {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
