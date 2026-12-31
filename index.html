@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【網路影片，陪看紀錄】影片清單｜CV教養生活</title>
+  <style>
+    :root {
+      --bg: #FAF8F3; --card: #FFFFFF; --text: #2B2F33; --muted: #5A6268;
+      --border: #E2E6E3; --primary: #2F4858; --accent: #4A6B5D;
+      --blue-bg: #E6F0F5; --blue-fg: #24556E;
+      --yellow-bg: #FBF3DC; --yellow-fg: #7A5B14;
+      --gray-bg: #EFEFEF; --gray-fg: #555555;
+      --green-bg: #E7F2EC; --green-fg: #2A5E42;
+      --orange-bg: #FBECE1; --orange-fg: #8A4519;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.65; min-height: 100vh;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    input, select { user-select: text; -webkit-user-select: text; }
+    .watermark-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.07;
+      background-size: 320px 220px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='220'%3E%3Cg transform='rotate(-24 160 110)' fill='%23555555' font-family='sans-serif' font-size='18' font-weight='600'%3E%3Ctext x='20' y='95'%3E%40CV%E6%95%99%E9%A4%8A%E7%94%9F%E6%B4%BB%3C/text%3E%3Ctext x='35' y='125' font-size='12' font-weight='400'%3E%E6%AD%A1%E8%BF%8E%E5%8E%9F%E6%96%87%E8%BD%89%E5%82%B3%EF%BC%8E%E5%9A%B4%E7%A6%81%E4%BE%B5%E6%AC%8A%3C/text%3E%3C/g%3E%3C/svg%3E");
+    }
+    .container { max-width: 820px; margin: 0 auto; padding: 28px 18px 60px; }
+    header { margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 16px; }
+    .top-meta {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; font-size: 0.88rem; color: var(--muted); margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.65rem; color: var(--primary); line-height: 1.35; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.96rem; }
+    a { color: var(--primary); }
+
+    .filters { margin-bottom: 14px; }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .filter-name { font-weight: 600; font-size: 0.92rem; color: var(--primary); min-width: 2.6em; }
+    #search { flex: 1; min-width: 180px; }
+    #search, #subtitle {
+      min-height: 42px; padding: 8px 12px; border: 1px solid #C9D2CD; border-radius: 8px;
+      font: inherit; font-size: 16px; background: #FFF; color: var(--text);
+    }
+    .chip {
+      min-height: 40px; padding: 6px 14px; border: 1px solid #C9D2CD; border-radius: 999px;
+      background: #FFF; color: var(--text); font: inherit; font-size: 0.92rem; cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #FFF; font-weight: 600; }
+    .chip[hidden] { display: none; }
+    :focus-visible { outline: 3px solid #7FA6B8; outline-offset: 2px; }
+
+    .summary { margin: 0 0 14px; color: var(--muted); font-size: 0.94rem; }
+    .video {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; margin-bottom: 14px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { padding: 3px 12px; border-radius: 999px; font-size: 0.87rem; font-weight: 700; }
+    .p-blue { background: var(--blue-bg); color: var(--blue-fg); }
+    .p-yellow { background: var(--yellow-bg); color: var(--yellow-fg); }
+    .p-gray { background: var(--gray-bg); color: var(--gray-fg); }
+    .p-green { background: var(--green-bg); color: var(--green-fg); }
+    .p-orange { background: var(--orange-bg); color: var(--orange-fg); }
+    .video h2 { margin: 10px 0 4px; font-size: 1.12rem; line-height: 1.45; color: var(--primary); overflow-wrap: anywhere; }
+    .meta { margin: 0; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+    .duration { color: var(--text); font-weight: 700; }
+    .tip { margin: 10px 0 0; padding: 9px 12px; background: #F7F5EE; border-radius: 8px; font-size: 0.95rem; overflow-wrap: anywhere; }
+    .watch {
+      display: inline-block; margin-top: 12px; padding: 8px 18px; border-radius: 8px;
+      background: var(--primary); color: #FFF; text-decoration: none; font-weight: 600; font-size: 0.94rem;
+    }
+    .empty { padding: 36px 18px; text-align: center; color: var(--muted); }
+    footer {
+      text-align: center; margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.88rem;
+    }
+    .copyright-strong { color: var(--primary); font-weight: 700; font-size: 0.96rem; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <div class="watermark-layer" aria-hidden="true"></div>
+  <div class="container">
+    <header>
+      <div class="top-meta">
+        <span>@CV教養生活</span>
+        <a href="standard.html">分級標準說明</a>
+      </div>
+      <h1>【網路影片，陪看紀錄】影片清單</h1>
+      <p class="subtitle">網路影片不設「免看管綠燈」，每一支都建議大人控時、分段、在場陪伴。</p>
+    </header>
+
+    <section class="filters" aria-label="篩選影片">
+      <div class="filter-row">
+        <input type="search" id="search" placeholder="搜尋標題或頻道" aria-label="搜尋標題或頻道" />
+        <select id="subtitle" aria-label="字幕"></select>
+      </div>
+      <div class="filter-row"><span class="filter-name">內容</span><span id="contentChips" class="filter-row" style="margin:0"></span></div>
+      <div class="filter-row"><span class="filter-name">主題</span><span id="themeChips" class="filter-row" style="margin:0"></span></div>
+    </section>
+
+    <p class="summary" id="summary" aria-live="polite"></p>
+    <main id="list"></main>
+
+    <footer>
+      <div>製作方式不代表真實性：不論是全真人拍攝或含 AI 輔助，都可能存有未查證訊息，仍以多方與真人查證後的論述為準。</div>
+      <div class="copyright-strong">歡迎原文轉傳，嚴禁做有損著作權的事。</div>
+      <div>@CV教養生活｜【網路影片，陪看紀錄】</div>
+    </footer>
+  </div>
+
+  <script>
+    const RECORDS = [];
+    function addRecord(r) { RECORDS.push(r); }
+    let loadError = false;
+    window.addEventListener("error", () => { loadError = true; });
+  </script>
+  <script src="records.js" onerror="loadError = true"></script>
+  <script>
+    const COLORS = { "🔵": "p-blue", "🟡": "p-yellow", "🟢": "p-green", "🟠": "p-orange", "⚪": "p-gray" };
+    // 首頁預設只呈現內容軸前兩級，其他要選該分類才出現；字幕軸不設限
+    const FEATURED = ["🔵 護｜陪看分段", "🟡 輔｜大人先看"];
+    const DEFAULT = "護＋輔";
+    const matchContent = (r, v) => v === DEFAULT ? FEATURED.includes(r.content) : r.content === v;
+    const state = { content: DEFAULT, theme: "", subtitle: "", q: "" };
+    const $ = (id) => document.getElementById(id);
+
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+    function fmtDuration(sec) {
+      const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+      const p = (n) => String(n).padStart(2, "0");
+      return h ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`;
+    }
+    function fmtTotal(sec) {
+      const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+      return [h ? `${h} 小時` : "", m ? `${m} 分` : "", s ? `${s} 秒` : ""].filter(Boolean).join(" ") || "0 分";
+    }
+
+    // 由新到舊；同一天則檔案中較後面的排前面
+    const records = RECORDS.map((r, i) => ({ ...r, i }))
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.i - a.i);
+    const uniq = (key) => [...new Set(records.map((r) => r[key]).filter(Boolean))];
+
+    // values：[值, 顯示文字]；count 依目前條件計算支數
+    function buildChips(boxId, key, values, count) {
+      const chips = values.map(([v, label]) => {
+        const b = el("button", "chip");
+        b.type = "button";
+        b.onclick = () => { state[key] = v; render(); };
+        $(boxId).append(b);
+        return () => {
+          const n = count(v), on = state[key] === v;
+          b.textContent = `${label} ${n}`;
+          b.setAttribute("aria-pressed", String(on));
+          b.hidden = !n && !on && v !== "" && v !== DEFAULT;
+        };
+      });
+      return () => chips.forEach((update) => update());
+    }
+
+    function card(r) {
+      const a = el("article", "video");
+      const pills = el("div", "pills");
+      [r.content, r.subtitle].filter(Boolean).forEach((t) =>
+        pills.append(el("span", `pill ${COLORS[[...t][0]] || "p-gray"}`, t)));
+      a.append(pills, el("h2", "", r.title));
+
+      const m1 = el("p", "meta");
+      m1.append(`${r.channel}・${r.theme}・`, el("span", "duration", `總時間 ${fmtDuration(r.seconds || 0)}`));
+      a.append(m1, el("p", "meta", `${r.review}・${r.date}`));
+      if (r.tip) a.append(el("p", "tip", `陪看提醒：${r.tip}`));
+      if (/^https?:\/\//i.test(r.url)) {
+        const link = el("a", "watch", "看影片");
+        link.href = r.url; link.target = "_blank"; link.rel = "noopener";
+        link.setAttribute("aria-label", `看影片：${r.title}`);
+        a.append(link);
+      }
+      return a;
+    }
+
+    function render() {
+      const q = state.q.toLowerCase();
+      const hit = records.filter((r) =>
+        matchContent(r, state.content) &&
+        (!state.theme || r.theme === state.theme) &&
+        (!state.subtitle || r.subtitle === state.subtitle) &&
+        (!q || `${r.title} ${r.channel}`.toLowerCase().includes(q)));
+      updateContent();
+      updateTheme();
+      const list = $("list");
+      list.replaceChildren(...hit.map(card));
+      if (!hit.length) {
+        list.append(el("p", "empty", loadError ? "影片資料讀取失敗，請稍後再試。"
+          : records.length ? "沒有符合的影片，換個內容或主題試試。" : "清單整理中，歡迎先看分級標準說明。"));
+      }
+      $("summary").textContent = hit.length
+        ? `共 ${hit.length} 支，合計 ${fmtTotal(hit.reduce((t, r) => t + (r.seconds || 0), 0))}` : "";
+    }
+
+    const others = uniq("content").filter((v) => !FEATURED.includes(v));
+    const updateContent = buildChips("contentChips", "content",
+      [[DEFAULT, DEFAULT], ...FEATURED.map((v) => [v, v]), ...others.map((v) => [v, v])],
+      (v) => records.filter((r) => matchContent(r, v)).length);
+    const updateTheme = buildChips("themeChips", "theme",
+      [["", "全部"], ...uniq("theme").map((v) => [v, v])],
+      (v) => records.filter((r) => matchContent(r, state.content) && (!v || r.theme === v)).length);
+    $("subtitle").append(new Option("全部字幕", ""), ...uniq("subtitle").map((v) => new Option(v, v)));
+    $("subtitle").onchange = (e) => { state.subtitle = e.target.value; render(); };
+    $("search").oninput = (e) => { state.q = e.target.value.trim(); render(); };
+    render();
+
+    // 沿用標準頁的防複製設定；搜尋欄不受影響
+    const inField = (e) => e.target.closest && e.target.closest("input, select");
+    ["copy", "cut", "contextmenu", "dragstart", "selectstart"].forEach((evt) =>
+      document.addEventListener(evt, (e) => { if (!inField(e)) e.preventDefault(); }));
+    document.addEventListener("keydown", (e) => {
+      if (!inField(e) && (e.ctrlKey || e.metaKey) && ["c", "x", "a", "u", "s", "p"].includes((e.key || "").toLowerCase())) e.preventDefault();
+    });
+  </script>
+</body>
+</html>

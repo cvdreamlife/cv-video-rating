@@ -1,0 +1,4 @@
+# 即使不小心上傳，GitHub Pages 也不會發布這些檔案
+exclude:
+  - "admin_editor*"
+  - "local-admin"
