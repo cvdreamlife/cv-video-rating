@@ -74,6 +74,7 @@
       display: inline-block; margin-top: 12px; padding: 8px 18px; border-radius: 8px;
       background: var(--primary); color: #FFF; text-decoration: none; font-weight: 600; font-size: 0.94rem;
     }
+    .count { margin-left: 12px; color: var(--muted); font-size: 0.9rem; }
     .empty { padding: 36px 18px; text-align: center; color: var(--muted); }
     footer {
       text-align: center; margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border);
@@ -121,6 +122,7 @@
     let loadError = false;
     window.addEventListener("error", () => { loadError = true; });
   </script>
+  <script src="counter.js"></script>
   <script src="records-55.js" onerror="loadError = true"></script>
   <script>
     const COLORS = { "🔵": "p-blue", "🟡": "p-yellow", "🟢": "p-green", "🟠": "p-orange", "⚪": "p-gray" };
@@ -170,6 +172,43 @@
       return () => chips.forEach((update) => update());
     }
 
+    // ---------- 點看次數 ----------
+    const PAGE = "55";
+    const COUNTER = typeof COUNTER_URL === "string" && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(COUNTER_URL) ? COUNTER_URL : "";
+    let counts = null;
+    function videoKey(url) {
+      try {
+        const u = new URL(url), host = u.hostname.replace(/^(www|m)\./, "");
+        if (host === "youtu.be") return u.pathname.slice(1);
+        if (host === "youtube.com" && u.pathname === "/playlist" && u.searchParams.get("list")) return "list:" + u.searchParams.get("list");
+        const m = u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/);
+        if (host === "youtube.com") return u.searchParams.get("v") || (m && m[1]) || url;
+      } catch (e) {}
+      return url;
+    }
+    // 代碼是網址的雜湊，次數資料裡看不出是哪支影片
+    async function countKey(url) {
+      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(videoKey(url)));
+      return [...new Uint8Array(h)].slice(0, 8).map((n) => n.toString(16).padStart(2, "0")).join("");
+    }
+    async function loadCounts() {
+      if (!COUNTER || !window.crypto || !crypto.subtle) return;
+      try {
+        for (const r of records) if (r.url && !r.ck) r.ck = await countKey(r.url);
+        if (!counts) counts = (await (await fetch(`${COUNTER}?a=all&p=${PAGE}`)).json()).counts || {};
+        render();
+      } catch (e) {} // 讀不到次數時照常顯示清單
+    }
+    const countText = (r) => counts && counts[r.ck] ? `點看 ${counts[r.ck].toLocaleString("zh-TW")} 次` : "";
+    let lastHit = "";
+    function hit(r, label) {
+      if (!COUNTER || !r.ck || lastHit === r.ck) return; // 連點只算一次
+      lastHit = r.ck;
+      setTimeout(() => { lastHit = ""; }, 10000);
+      fetch(`${COUNTER}?a=hit&p=${PAGE}&k=${r.ck}&t=${encodeURIComponent(r.title.slice(0, 100))}`, { mode: "no-cors", keepalive: true }).catch(() => {});
+      if (counts) { counts[r.ck] = (counts[r.ck] || 0) + 1; label.textContent = countText(r); }
+    }
+
     function card(r) {
       const a = el("article", "video");
       const pills = el("div", "pills");
@@ -207,7 +246,10 @@
         const link = el("a", "watch", r.kind === "list" ? "看影集" : "看影片");
         link.href = r.url; link.target = "_blank"; link.rel = "noopener";
         link.setAttribute("aria-label", `${r.kind === "list" ? "看影集" : "看影片"}：${r.title}`);
-        a.append(link);
+        const n = el("span", "count", countText(r));
+        link.addEventListener("click", () => hit(r, n));
+        link.addEventListener("auxclick", (e) => { if (e.button === 1) hit(r, n); });
+        a.append(link, n);
       }
       return a;
     }
@@ -245,6 +287,7 @@
     $("channelClear").onclick = () => { state.channel = ""; render(); };
     $("search").oninput = (e) => { state.q = e.target.value.trim(); render(); };
     render();
+    loadCounts();
 
     // 沿用標準頁的防複製設定；搜尋欄不受影響
     const inField = (e) => e.target.closest && e.target.closest("input, select");
