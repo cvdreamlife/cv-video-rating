@@ -61,3 +61,18 @@ addRecord({
   "subBurned": "繁體",
   "tip": "衝突密集，含婚外情、擄走孕婦、大麻交易、證人墜樓身亡、看守所鬥毆等情節，並有米脆片與保養品兩段商品置入，需要大人陪看引導。"
 });
+
+addRecord({
+  "date": "2027/01/01",
+  "title": "Ryan's Food Truck Play kitchen serving Pretend Play FOOD with 1hr kids video!!!",
+  "channel": "Ryan's World（@RyansWorld）",
+  "url": "https://www.youtube.com/watch?v=FsFbhXHcOdM",
+  "seconds": 4637,
+  "theme": "日常生活",
+  "content": "🟡 輔｜大人先看",
+  "subtitle": "⚪ 自動／無字幕",
+  "review": "系統初篩",
+  "subFile": "自動",
+  "subBurned": "無",
+  "tip": "由多段扮家家酒短劇串成；玩具與角色商品多，片尾連續催促訂閱；另有誤加辣醬、熨斗燒壞衣服後隱瞞、拿爸爸信用卡亂扣款等情節，需要大人陪同說明並分段觀看。"
+});
