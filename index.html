@@ -194,8 +194,45 @@
     }
 
     // 由新到舊；同一天則檔案中較後面的排前面
-    const records = RECORDS.map((r, i) => ({ ...r, i }))
-      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.i - a.i);
+    const records = RECORDS.map((r, i) => ({ ...r, i }));
+    const newer = (a, b) => String(b.date).localeCompare(String(a.date)) || b.i - a.i;
+    // 「第十二季」「第 3 集」的數字
+    function toNum(t) {
+      if (/^\d+$/.test(t)) return Number(t);
+      const D = "零一二三四五六七八九";
+      let sum = 0, n = 0;
+      for (const c of t.replace(/〇/g, "零").replace(/兩/g, "二")) {
+        if (c === "百") { sum += (n || 1) * 100; n = 0; }
+        else if (c === "十") { sum += (n || 1) * 10; n = 0; }
+        else n = D.indexOf(c);
+      }
+      return sum + n;
+    }
+    // 找出影集名稱、第幾季、第幾集；沒有寫季或集、也沒填影集名稱的影片回傳 null
+    function seriesOf(r) {
+      const own = (r.series || "").normalize("NFKC"), t = (r.title || "").normalize("NFKC"), N = "(\\d+|[〇零一二兩三四五六七八九十百]+)";
+      const look = (list, text) => list.map((x) => new RegExp(x, "i").exec(text)).find(Boolean);
+      const find = (list) => look(list, own) || look(list, t);
+      const s = find([`第\\s*${N}\\s*季`, "\\bSeason\\s*(\\d+)", "\\bS(\\d{1,2})(?=\\s*E\\d|\\b)"]);
+      const e = find([`第\\s*${N}\\s*[集話回]`, "(?:\\b|\\d)EP\\.?\\s*(\\d+)", "(?:\\b|\\d)E(\\d+)\\b"]);
+      if (!s && !e && !own) return null;
+      // 後台有填「影集名稱」就用它分組，否則用標題中季數、集數前面的文字
+      const at = (m) => m && m.input === (own || t) ? m.index : Infinity;
+      // 標題開頭是【節目名】時，直接用它當影集名稱；【完整版】這類字樣不算
+      const box = !own && /^\s*【([^】]{2,30})】/.exec(t);
+      const show = box && !/完整|全集|字幕|中字|精[華彩選]|預告|直播|重播|線上看|首播|更新|HD|4K|FULL|ENG|第.+[季集話回]|\bEP?\s*\d/i.test(box[1]) ? box[1] : "";
+      const name = (show || (own || t).slice(0, Math.min(at(s), at(e)))).replace(/[\s\p{P}\p{S}]/gu, "").toLowerCase();
+      return name ? { name, key: own ? name : `${r.channel}|${name}`, s: s ? toNum(s[1]) : e ? 0 : 1e9, e: e ? toNum(e[1]) : 0 } : null;
+    }
+    // 同一部影集排在一起，由第一季、第一集開始；整組的位置看其中最新的一筆
+    function arrange() {
+      const top = {};
+      records.forEach((r) => { r.sr = seriesOf(r); });
+      const named = new Set(records.filter((r) => r.series && r.sr).map((r) => r.sr.name));
+      records.sort(newer).forEach((r) => { if (r.sr && named.has(r.sr.name)) r.sr.key = r.sr.name; r.top = r.sr ? top[r.sr.key] = top[r.sr.key] || r : r; });
+      records.sort((a, b) => a.top === b.top ? (a.sr && b.sr ? a.sr.s - b.sr.s || a.sr.e - b.sr.e : 0) || newer(a, b) : newer(a.top, b.top));
+    }
+    arrange();
     const uniq = (key) => [...new Set(records.map((r) => r[key]).filter(Boolean))];
 
     // values：[值, 顯示文字]；count 依目前條件計算支數
@@ -368,6 +405,7 @@
       const opened = await Promise.all(records.filter((r) => r.locked).map(async (r) => [r, JSON.parse(new TextDecoder().decode(
         await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(r.locked.iv) }, key, unb64(r.locked.data))))]));
       opened.forEach(([r, full]) => { delete r.locked; Object.assign(r, full); });
+      arrange();
       $("relock").hidden = false;
       render();
       loadCounts();

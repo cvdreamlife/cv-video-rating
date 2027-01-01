@@ -88,3 +88,33 @@ addRecord({
   "subBurned": "繁體",
   "tip": "孩子體驗找打工、掃地和花錢取捨。0:40「你知道現在小學生」、14:46「有需要臨時打工的嗎」、23:43「但是把錢花在實用的地方」。"
 });
+
+addRecord({
+  "date": "2027/01/01",
+  "title": "The Space Signal - Full Episode | Series 8 E30 | Numberblocks",
+  "channel": "Numberblocks（@Numberblocks）",
+  "url": "https://www.youtube.com/watch?v=q16nsP6Joq4",
+  "seconds": 293,
+  "theme": "故事",
+  "content": "🟡 輔｜大人先看",
+  "subtitle": "⚪ 自動／無字幕",
+  "review": "系統初篩",
+  "subFile": "自動",
+  "subBurned": "無",
+  "tip": "英語發音、無中文字幕，數字積木在太空認識無限。"
+});
+
+addRecord({
+  "date": "2027/01/01",
+  "title": "The Rings of Unity - Full Episode | Series 8 E29 | Numberblocks",
+  "channel": "Numberblocks（@Numberblocks）",
+  "url": "https://www.youtube.com/watch?v=UglDhUBsj0k",
+  "seconds": 293,
+  "theme": "故事",
+  "content": "🟡 輔｜大人先看",
+  "subtitle": "⚪ 自動／無字幕",
+  "review": "系統初篩",
+  "subFile": "自動",
+  "subBurned": "無",
+  "tip": "英語發音、無中文字幕，用太空冒險演十位與個位。"
+});
