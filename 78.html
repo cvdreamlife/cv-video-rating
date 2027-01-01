@@ -182,7 +182,7 @@
       ch.type = "button";
       ch.setAttribute("aria-label", `只看這個頻道：${r.channel}`);
       ch.onclick = () => { state.channel = r.channel; render(); $("channelBar").scrollIntoView({ block: "center" }); $("channelClear").focus(); };
-      m1.append(ch, `・${r.theme}・`, el("span", "duration", `總時間 ${fmtDuration(r.seconds || 0)}`));
+      m1.append(ch, `・${r.theme}・`, el("span", "duration", r.kind === "list" ? (r.episodes ? `整部影集，共 ${r.episodes} 集` : "整部影集") : `總時間 ${fmtDuration(r.seconds || 0)}`));
       a.append(m1, el("p", "meta", `${r.review}・${r.date}` + (r.updated ? ` 建檔・${r.updated} 更新` : "")));
       const subs = [r.subFile && `YouTube 字幕檔：${r.subFile}`, r.subBurned && `畫面內嵌字幕：${r.subBurned}`].filter(Boolean);
       if (subs.length) a.append(el("p", "meta", subs.join("・")));
@@ -204,9 +204,9 @@
         a.append(box);
       }
       if (/^https?:\/\//i.test(r.url)) {
-        const link = el("a", "watch", "看影片");
+        const link = el("a", "watch", r.kind === "list" ? "看影集" : "看影片");
         link.href = r.url; link.target = "_blank"; link.rel = "noopener";
-        link.setAttribute("aria-label", `看影片：${r.title}`);
+        link.setAttribute("aria-label", `${r.kind === "list" ? "看影集" : "看影片"}：${r.title}`);
         a.append(link);
       }
       return a;
@@ -230,7 +230,7 @@
           : records.length ? "沒有符合的影片，換個內容或主題試試。" : "清單整理中，歡迎先看分級標準說明。"));
       }
       $("summary").textContent = hit.length
-        ? `共 ${hit.length} 支，合計 ${fmtTotal(hit.reduce((t, r) => t + (r.seconds || 0), 0))}` : "";
+        ? `共 ${hit.length} 支` + (hit.some((r) => r.seconds) ? `，${hit.some((r) => r.kind === "list") ? "單支影片" : ""}合計 ${fmtTotal(hit.reduce((t, r) => t + (r.seconds || 0), 0))}` : "") : "";
     }
 
     const others = uniq("content").filter((v) => !FEATURED.includes(v));

@@ -77,6 +77,19 @@
       display: inline-block; margin-top: 12px; padding: 8px 18px; border-radius: 8px;
       background: var(--primary); color: #FFF; text-decoration: none; font-weight: 600; font-size: 0.94rem;
     }
+    button.watch { border: 0; font: inherit; font-weight: 600; font-size: 0.94rem; cursor: pointer; }
+    #pwBox { width: min(420px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text); }
+    #pwBox::backdrop { background: rgba(30, 40, 46, 0.5); }
+    #pwBox h2 { margin: 0 0 8px; font-size: 1.15rem; color: var(--primary); }
+    #pwBox p { margin: 0 0 12px; font-size: 0.94rem; }
+    #pw { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #C9D2CD; border-radius: 8px; font: inherit; font-size: 17px; }
+    #pwBox label { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 0.94rem; }
+    #pwBox label input { width: 20px; height: 20px; flex-shrink: 0; }
+    #pwMsg { margin: 12px 0 0 !important; color: #A3341F; font-weight: 600; }
+    #pwMsg:empty { display: none; }
+    .pw-btns { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+    .pw-btns .watch { margin: 0; min-height: 42px; }
+    #relock[hidden] { display: none; }
     .empty { padding: 36px 18px; text-align: center; color: var(--muted); }
     footer {
       text-align: center; margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border);
@@ -113,6 +126,23 @@
     <p class="summary" id="summary" aria-live="polite"></p>
     <main id="list"></main>
 
+    <p style="text-align:center"><button type="button" class="chip" id="relock" hidden>重新鎖上，並忘記這台裝置的密碼</button></p>
+
+    <dialog id="pwBox" aria-labelledby="pwTitle">
+      <form id="pwForm">
+        <h2 id="pwTitle">🔒 請輸入觀看密碼</h2>
+        <p>這支影片請大人確認後再看。還沒有密碼的話，請向站長索取。</p>
+        <input type="password" id="pw" aria-label="觀看密碼" autocomplete="current-password" autocapitalize="off" spellcheck="false" />
+        <label><input type="checkbox" id="showPw" /> 顯示密碼</label>
+        <label><input type="checkbox" id="remember" checked /> 在這台裝置記住（公用電腦請取消）</label>
+        <p id="pwMsg" role="alert"></p>
+        <div class="pw-btns">
+          <button type="submit" class="watch" id="pwOk">確定</button>
+          <button type="button" class="chip" id="pwCancel">取消</button>
+        </div>
+      </form>
+    </dialog>
+
     <footer>
       <div>製作方式不代表真實性：不論是全真人拍攝或含 AI 輔助，都可能存有未查證訊息，仍以多方與真人查證後的論述為準。</div>
       <div class="copyright-strong">歡迎原文轉傳，嚴禁做有損著作權的事。</div>
@@ -123,6 +153,8 @@
   <script>
     const RECORDS = [];
     function addRecord(r) { RECORDS.push(r); }
+    let LOCK = null;
+    function lockInfo(x) { LOCK = x; }
     let loadError = false;
     window.addEventListener("error", () => { loadError = true; });
   </script>
@@ -180,6 +212,14 @@
       const pills = el("div", "pills");
       [r.content, r.subtitle].filter(Boolean).forEach((t) =>
         pills.append(el("span", `pill ${COLORS[[...t][0]] || "p-gray"}`, t)));
+      // 上鎖的影片只顯示分級和主題；標題、頻道、網址都在加密內容裡
+      if (r.locked) {
+        const b = el("button", "watch", "🔒 輸入密碼看影片");
+        b.type = "button";
+        b.onclick = askPassword;
+        a.append(pills, el("h2", "", /^⚪/.test(r.content) || /^🟠/.test(r.subtitle) ? "🔒 本站無法判斷的影片" : "🔒 需要密碼的影片"), el("p", "meta", `主題：${r.theme}`), b);
+        return a;
+      }
       a.append(pills, el("h2", "", r.title));
 
       const m1 = el("p", "meta");
@@ -187,7 +227,7 @@
       ch.type = "button";
       ch.setAttribute("aria-label", `只看這個頻道：${r.channel}`);
       ch.onclick = () => { state.channel = r.channel; render(); $("channelBar").scrollIntoView({ block: "center" }); $("channelClear").focus(); };
-      m1.append(ch, `・${r.theme}・`, el("span", "duration", `總時間 ${fmtDuration(r.seconds || 0)}`));
+      m1.append(ch, `・${r.theme}・`, el("span", "duration", r.kind === "list" ? (r.episodes ? `整部影集，共 ${r.episodes} 集` : "整部影集") : `總時間 ${fmtDuration(r.seconds || 0)}`));
       a.append(m1, el("p", "meta", `${r.review}・${r.date}` + (r.updated ? ` 建檔・${r.updated} 更新` : "")));
       const subs = [r.subFile && `YouTube 字幕檔：${r.subFile}`, r.subBurned && `畫面內嵌字幕：${r.subBurned}`].filter(Boolean);
       if (subs.length) a.append(el("p", "meta", subs.join("・")));
@@ -209,9 +249,9 @@
         a.append(box);
       }
       if (/^https?:\/\//i.test(r.url)) {
-        const link = el("a", "watch", "看影片");
+        const link = el("a", "watch", r.kind === "list" ? "看影集" : "看影片");
         link.href = r.url; link.target = "_blank"; link.rel = "noopener";
-        link.setAttribute("aria-label", `看影片：${r.title}`);
+        link.setAttribute("aria-label", `${r.kind === "list" ? "看影集" : "看影片"}：${r.title}`);
         a.append(link);
       }
       return a;
@@ -223,7 +263,7 @@
         matchContent(r, state.content) && inChannel(r) &&
         (!state.theme || r.theme === state.theme) &&
         (!state.subtitle || r.subtitle === state.subtitle) &&
-        (!q || `${r.title} ${r.channel}`.toLowerCase().includes(q)));
+        (!q || !r.locked && `${r.title} ${r.channel}`.toLowerCase().includes(q)));
       $("channelBar").hidden = !state.channel;
       $("channelName").textContent = state.channel;
       updateContent();
@@ -235,7 +275,8 @@
           : records.length ? "沒有符合的影片，換個內容或主題試試。" : "清單整理中，歡迎先看分級標準說明。"));
       }
       $("summary").textContent = hit.length
-        ? `共 ${hit.length} 支，合計 ${fmtTotal(hit.reduce((t, r) => t + (r.seconds || 0), 0))}` : "";
+        ? `共 ${hit.length} 支` + (hit.some((r) => r.locked) ? `，其中 ${hit.filter((r) => r.locked).length} 支需要密碼` : "")
+          + (hit.some((r) => r.seconds) ? `，${hit.some((r) => r.locked || r.kind === "list") ? "單支影片" : ""}合計 ${fmtTotal(hit.reduce((t, r) => t + (r.seconds || 0), 0))}` : "") : "";
     }
 
     const others = uniq("content").filter((v) => !FEATURED.includes(v));
@@ -250,6 +291,65 @@
     $("channelClear").onclick = () => { state.channel = ""; render(); };
     $("search").oninput = (e) => { state.q = e.target.value.trim(); render(); };
     render();
+
+    // ---------- 上鎖的影片 ----------
+    const STORE = "cv_watch_key";
+    const unb64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+    const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
+
+    function askPassword() {
+      $("pwMsg").textContent = "";
+      $("pw").value = "";
+      $("pwBox").showModal();
+      $("pw").focus();
+    }
+    async function keyFromPassword(pw) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw.trim().normalize("NFKC")), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: unb64(LOCK.salt), iterations: LOCK.iter },
+        base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+    }
+    // 全部解開才套用；密碼不對時 decrypt 會失敗
+    async function openAll(key) {
+      const opened = await Promise.all(records.filter((r) => r.locked).map(async (r) => [r, JSON.parse(new TextDecoder().decode(
+        await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(r.locked.iv) }, key, unb64(r.locked.data))))]));
+      opened.forEach(([r, full]) => { delete r.locked; Object.assign(r, full); });
+      $("relock").hidden = false;
+      render();
+    }
+    $("showPw").onchange = (e) => { $("pw").type = e.target.checked ? "text" : "password"; };
+    $("pwCancel").onclick = () => $("pwBox").close();
+    $("relock").onclick = () => {
+      try { localStorage.removeItem(STORE); sessionStorage.removeItem(STORE); } catch (e) {}
+      location.reload();
+    };
+    $("pwForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!$("pw").value.trim()) { $("pwMsg").textContent = "請輸入密碼。"; return; }
+      $("pwOk").disabled = true;
+      $("pwMsg").textContent = "";
+      try {
+        const key = await keyFromPassword($("pw").value);
+        await openAll(key);
+        try {
+          const saved = JSON.stringify({ salt: LOCK.salt, key: b64(await crypto.subtle.exportKey("raw", key)) });
+          ($("remember").checked ? localStorage : sessionStorage).setItem(STORE, saved);
+          ($("remember").checked ? sessionStorage : localStorage).removeItem(STORE);
+        } catch (err) {}
+        $("pw").value = "";
+        $("pwBox").close();
+      } catch (err) {
+        $("pwMsg").textContent = window.crypto && crypto.subtle ? "密碼不正確，請再試一次。" : "這個瀏覽器無法解鎖，請更新瀏覽器後再試。";
+        $("pw").select();
+      }
+      $("pwOk").disabled = false;
+    };
+    (async () => {
+      if (!LOCK || !records.some((r) => r.locked)) return;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(STORE) || localStorage.getItem(STORE) || "null");
+        if (saved && saved.salt === LOCK.salt) await openAll(await crypto.subtle.importKey("raw", unb64(saved.key), "AES-GCM", false, ["decrypt"]));
+      } catch (e) {}
+    })();
 
     // 沿用標準頁的防複製設定；搜尋欄不受影響
     const inField = (e) => e.target.closest && e.target.closest("input, select");
