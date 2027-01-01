@@ -31,3 +31,18 @@ addRecord({
   "subBurned": "繁體",
   "tip": "1:17:56：哥哥以為妹妹過世並懺悔，需確認畫面是否會嚇到孩子___衝突密集，有外遇逼離婚、重男輕女、把妹妹帶去酒店抵債、追打墜河、賭債與輕生言語，並有商業贊助商標，需要大人引導，不太適合幼兒。"
 });
+
+addRecord({
+  "date": "2027/01/01",
+  "title": "好運來 EP2 有一種愛｜Everybody Needs Good Luck",
+  "channel": "民視戲劇館 Formosa TV Dramas（@FTVDRAMA）",
+  "url": "https://www.youtube.com/watch?v=XGLDiETI7Ik",
+  "seconds": 5760,
+  "theme": "日常生活",
+  "content": "🟡 輔｜大人先看",
+  "subtitle": "🟢 繁體字幕",
+  "review": "系統初篩",
+  "subFile": "創作者提供",
+  "subBurned": "繁體",
+  "tip": "姊妹與家人互相扶持的部分可以討論，但需要大人陪看引導。01:32:45–01:35:40：外遇爭吵、孕婦被拉扯，01:35:35 驚叫後仰"
+});
