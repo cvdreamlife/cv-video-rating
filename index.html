@@ -72,7 +72,7 @@
     .channel { padding: 0; border: 0; background: none; font: inherit; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
     .extra { margin-top: 10px; font-size: 0.93rem; overflow-wrap: anywhere; }
     .extra ul { margin: 2px 0 0; padding-left: 20px; }
-    #channelBar[hidden] { display: none; }
+    #channelBar[hidden], #countyRow[hidden] { display: none; }
     .watch {
       display: inline-block; margin-top: 12px; padding: 8px 18px; border-radius: 8px;
       background: var(--primary); color: #FFF; text-decoration: none; font-weight: 600; font-size: 0.94rem;
@@ -113,11 +113,12 @@
 
     <section class="filters" aria-label="篩選影片">
       <div class="filter-row">
-        <input type="search" id="search" placeholder="搜尋標題或頻道" aria-label="搜尋標題或頻道" />
+        <input type="search" id="search" placeholder="搜尋標題、頻道或縣市" aria-label="搜尋標題、頻道或縣市" />
         <select id="subtitle" aria-label="字幕"></select>
       </div>
       <div class="filter-row"><span class="filter-name">內容</span><span id="contentChips" class="filter-row" style="margin:0"></span></div>
       <div class="filter-row"><span class="filter-name">主題</span><span id="themeChips" class="filter-row" style="margin:0"></span></div>
+      <div class="filter-row" id="countyRow" hidden><span class="filter-name">縣市</span><span id="countyChips" class="filter-row" style="margin:0"></span></div>
     </section>
 
     <div class="filter-row" id="channelBar" hidden>
@@ -167,7 +168,9 @@
     const FEATURED = ["🔵 護｜陪看分段", "🟡 輔｜大人先看"];
     const DEFAULT = "護＋輔";
     const matchContent = (r, v) => v === DEFAULT ? FEATURED.includes(r.content) : r.content === v;
-    const state = { content: DEFAULT, theme: "", subtitle: "", channel: "", q: "" };
+    const COUNTY_THEME = "台灣縣市";
+    const COUNTIES = ["台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "苗栗縣", "台中市", "彰化縣", "南投縣", "雲林縣", "嘉義市", "嘉義縣", "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "台東縣", "澎湖縣", "金門縣", "連江縣", "全台／跨縣市"];
+    const state = { content: DEFAULT, theme: "", county: "", subtitle: "", channel: "", q: "" };
     const inChannel = (r) => !state.channel || r.channel === state.channel;
     const $ = (id) => document.getElementById(id);
 
@@ -197,7 +200,7 @@
       const chips = values.map(([v, label]) => {
         const b = el("button", "chip");
         b.type = "button";
-        b.onclick = () => { state[key] = v; render(); };
+        b.onclick = () => { state[key] = v; if (key === "theme") state.county = ""; render(); };
         $(boxId).append(b);
         return () => {
           const n = count(v), on = state[key] === v;
@@ -266,7 +269,7 @@
       ch.type = "button";
       ch.setAttribute("aria-label", `只看這個頻道：${r.channel}`);
       ch.onclick = () => { state.channel = r.channel; render(); $("channelBar").scrollIntoView({ block: "center" }); $("channelClear").focus(); };
-      m1.append(ch, `・${r.theme}・`, el("span", "duration", r.kind === "list" ? (r.episodes ? `整部影集，共 ${r.episodes} 集` : "整部影集") : `總時間 ${fmtDuration(r.seconds || 0)}`));
+      m1.append(ch, `・${r.theme}・${r.county ? r.county + "・" : ""}`, el("span", "duration", r.kind === "list" ? (r.episodes ? `整部影集，共 ${r.episodes} 集` : "整部影集") : `總時間 ${fmtDuration(r.seconds || 0)}`));
       a.append(m1, el("p", "meta", `${r.review}・${r.date}` + (r.updated ? ` 建檔・${r.updated} 更新` : "")));
       const subs = [r.subFile && `YouTube 字幕檔：${r.subFile}`, r.subBurned && `畫面內嵌字幕：${r.subBurned}`].filter(Boolean);
       if (subs.length) a.append(el("p", "meta", subs.join("・")));
@@ -300,16 +303,19 @@
     }
 
     function render() {
-      const q = state.q.toLowerCase();
+      const q = state.q.toLowerCase().replace(/臺/g, "台");
       const hit = records.filter((r) =>
         matchContent(r, state.content) && inChannel(r) &&
         (!state.theme || r.theme === state.theme) &&
+        (!state.county || r.county === state.county) &&
         (!state.subtitle || r.subtitle === state.subtitle) &&
-        (!q || !r.locked && `${r.title} ${r.channel}`.toLowerCase().includes(q)));
+        (!q || !r.locked && `${r.title} ${r.channel} ${r.county || ""}`.toLowerCase().replace(/臺/g, "台").includes(q)));
       $("channelBar").hidden = !state.channel;
       $("channelName").textContent = state.channel;
       updateContent();
       updateTheme();
+      $("countyRow").hidden = state.theme !== COUNTY_THEME;
+      updateCounty();
       const list = $("list");
       list.replaceChildren(...hit.map(card));
       if (!hit.length) {
@@ -328,6 +334,9 @@
     const updateTheme = buildChips("themeChips", "theme",
       [["", "全部"], ...uniq("theme").map((v) => [v, v])],
       (v) => records.filter((r) => matchContent(r, state.content) && inChannel(r) && (!v || r.theme === v)).length);
+    const updateCounty = buildChips("countyChips", "county",
+      [["", "全部縣市"], ...COUNTIES.map((v) => [v, v])],
+      (v) => records.filter((r) => matchContent(r, state.content) && inChannel(r) && r.theme === COUNTY_THEME && (!v || r.county === v)).length);
     $("subtitle").append(new Option("全部字幕", ""), ...uniq("subtitle").map((v) => new Option(v, v)));
     $("subtitle").onchange = (e) => { state.subtitle = e.target.value; render(); };
     $("channelClear").onclick = () => { state.channel = ""; render(); };
