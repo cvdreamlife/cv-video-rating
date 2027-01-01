@@ -124,7 +124,10 @@
     window.addEventListener("error", () => { loadError = true; });
   </script>
   <script src="counter.js"></script>
-  <script src="records-55.js" onerror="loadError = true"></script>
+  <script>
+    // 網址每分鐘換一次，避免瀏覽器一直用暫存的舊清單
+    document.write('<script src="records-55.js?v=' + Math.floor(Date.now() / 60000) + '" onerror="loadError = true"><\/script>');
+  </script>
   <script>
     const COLORS = { "🔵": "p-blue", "🟡": "p-yellow", "🟢": "p-green", "🟠": "p-orange", "⚪": "p-gray" };
     // 首頁預設只呈現內容軸前兩級，其他要選該分類才出現；字幕軸不設限
