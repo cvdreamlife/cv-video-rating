@@ -97,3 +97,39 @@ addRecord({
     }
   ]
 });
+
+addRecord({
+  "date": "2027/01/01",
+  "title": "Ryan learns Easy DIY Science Experiment for Kids with how to make a homemade Volcano",
+  "channel": "Ryan's World（@RyansWorld）",
+  "url": "https://www.youtube.com/watch?v=pFeanxO4-E8",
+  "seconds": 1906,
+  "theme": "手作",
+  "content": "🟡 輔｜大人先看",
+  "subtitle": "⚪ 自動／無字幕",
+  "review": "系統初篩",
+  "subFile": "自動",
+  "subBurned": "無",
+  "tip": "示範小蘇打火山、彩色冰糖和剪刀石頭布機；過程使用熱熔膠、瞬間膠、剪刀和電磁爐煮糖水，需要大人陪同操作；冰糖段落反覆強調吃糖，也適合由大人補充說明。",
+  "links": [
+    {
+      "note": "英文・火山實驗，學描述步驟、請人幫忙",
+      "url": ""
+    }
+  ]
+});
+
+addRecord({
+  "date": "2027/01/01",
+  "title": "【下課花路米】同理心大考驗 ｜完整版線上看｜網路成癮虧很大｜EP10",
+  "channel": "小公視（@PTSKIDS）",
+  "url": "https://www.youtube.com/watch?v=tkmPOOzObvY",
+  "seconds": 1472,
+  "theme": "日常生活",
+  "content": "🟡 輔｜大人先看",
+  "subtitle": "🟢 繁體字幕",
+  "review": "系統初篩",
+  "subFile": "無",
+  "subBurned": "繁體",
+  "tip": "兩位愛上網的同學體驗被忽略的感受，1:30「現代生活離不開網路」、15:25「他們都不理我」、23:50「我應該要改掉這個壞習慣」。"
+});
