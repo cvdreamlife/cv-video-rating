@@ -73,3 +73,18 @@ addRecord({
   "subBurned": "繁體",
   "tip": "兩位愛上網的同學體驗被忽略的感受，1:30「現代生活離不開網路」、15:25「他們都不理我」、23:50「我應該要改掉這個壞習慣」。"
 });
+
+addRecord({
+  "date": "2027/01/01",
+  "title": "【下課花路米】同理心大考驗 ｜完整版線上看｜有錢可任性？｜EP17",
+  "channel": "小公視（@PTSKIDS）",
+  "url": "https://www.youtube.com/watch?v=izVeOXnwpmQ",
+  "seconds": 1477,
+  "theme": "日常生活",
+  "content": "🟡 輔｜大人先看",
+  "subtitle": "🟢 繁體字幕",
+  "review": "系統初篩",
+  "subFile": "無",
+  "subBurned": "繁體",
+  "tip": "孩子體驗找打工、掃地和花錢取捨。0:40「你知道現在小學生」、14:46「有需要臨時打工的嗎」、23:43「但是把錢花在實用的地方」。"
+});
