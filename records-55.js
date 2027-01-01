@@ -23,7 +23,7 @@ addRecord({
   "channel": "民視戲劇館 Formosa TV Dramas（@FTVDRAMA）",
   "url": "https://www.youtube.com/watch?v=YBwIAItsoYU&list=PL02zpjjwMEjoiKM4Rnd864YGyqYW-PsfV&index=2",
   "seconds": 4811,
-  "theme": "日常生活",
+  "theme": "戲劇",
   "content": "🟡 輔｜大人先看",
   "subtitle": "🟢 繁體字幕",
   "review": "系統初篩",
@@ -38,7 +38,7 @@ addRecord({
   "channel": "民視戲劇館 Formosa TV Dramas（@FTVDRAMA）",
   "url": "https://www.youtube.com/watch?v=XGLDiETI7Ik",
   "seconds": 5760,
-  "theme": "日常生活",
+  "theme": "戲劇",
   "content": "🟡 輔｜大人先看",
   "subtitle": "🟢 繁體字幕",
   "review": "系統初篩",
@@ -53,7 +53,7 @@ addRecord({
   "channel": "民視戲劇館 Formosa TV Dramas（@FTVDRAMA）",
   "url": "https://www.youtube.com/watch?v=OEJG-GombXc",
   "seconds": 5947,
-  "theme": "日常生活",
+  "theme": "戲劇",
   "content": "🟡 輔｜大人先看",
   "subtitle": "🟢 繁體字幕",
   "review": "系統初篩",
@@ -75,4 +75,25 @@ addRecord({
   "subFile": "自動",
   "subBurned": "無",
   "tip": "由多段扮家家酒短劇串成；玩具與角色商品多，片尾連續催促訂閱；另有誤加辣醬、熨斗燒壞衣服後隱瞞、拿爸爸信用卡亂扣款等情節，需要大人陪同說明並分段觀看。"
+});
+
+addRecord({
+  "date": "2027/01/01",
+  "title": "Back To School Test Day 1hr Pretend Play with Ryan's World!!!",
+  "channel": "Ryan's World（@RyansWorld）",
+  "url": "https://www.youtube.com/watch?v=PKQ6B7r2TrI",
+  "seconds": 4625,
+  "theme": "日常生活",
+  "content": "🟡 輔｜大人先看",
+  "subtitle": "⚪ 自動／無字幕",
+  "review": "系統初篩",
+  "subFile": "自動",
+  "subBurned": "無",
+  "tip": "由多段扮演上課的短劇串成，搞笑衝突較多；有可樂加曼陀珠、加熱水做史萊姆等需要大人在旁的活動，也有把食物分成好壞、以成績比較等需要大人說明的情節；頻道自家角色玩偶多次入鏡。",
+  "links": [
+    {
+      "note": "英文・學校情境，學課堂禮貌、舉手發問",
+      "url": ""
+    }
+  ]
 });
